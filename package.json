@@ -1,0 +1,21 @@
+{
+  "name": "tandem",
+  "version": "1.0.0",
+  "description": "Shared fitness tracker for two",
+  "scripts": {
+    "build": "node build.mjs",
+    "build:emulator": "node build.mjs --emulator",
+    "test": "node --test test/stats.test.mjs",
+    "test:rules": "npx -y firebase-tools@16 emulators:exec --project demo-tandem --only firestore \"node --test test/rules.test.mjs\""
+  },
+  "license": "UNLICENSED",
+  "dependencies": {
+    "firebase": "^13.5.1"
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "esbuild": "^0.28.2"
+  },
+  "private": true,
+  "type": "module"
+}

@@ -1,0 +1,110 @@
+@font-face { font-family: Doto; src: url(fonts/doto_black.ttf); font-weight: 900; font-display: swap }
+@font-face { font-family: "Geist Mono"; src: url(fonts/geist_mono.ttf); font-weight: 400; font-display: swap }
+@font-face { font-family: "Geist Mono"; src: url(fonts/geist_mono_semibold.ttf); font-weight: 600; font-display: swap }
+:root {
+  color-scheme: light dark;
+  --paper: #F2F1EE; --ink: #111; --muted: #545454; --off: #C9C7C1; --tile: #E6E4DF; --line: #DEDCD6; --bad: #B83232;
+  --p0: #2F6BD6; --p1: #D5602A;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --paper: #151514; --ink: #F2F1EE; --muted: #A3A19B; --off: #3D3C39; --tile: #242422; --line: #2C2B29; --bad: #F07272;
+  --p0: #5B8BEA; --p1: #E07A3E;
+} }
+* { box-sizing: border-box; margin: 0 }
+[hidden] { display: none !important }
+html { -webkit-text-size-adjust: 100% }
+body { background: var(--paper); color: var(--ink); font: 400 14px/1.5 "Geist Mono", ui-monospace, monospace; overflow-wrap: anywhere }
+button, input { font: inherit; color: inherit; border: 0; border-radius: 12px; background: var(--tile); min-width: 0 }
+button { cursor: pointer; touch-action: manipulation }
+button:disabled { opacity: .35; cursor: default }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+input::placeholder { color: var(--muted); opacity: .6 }
+
+#app { min-height: 100dvh; display: flex; flex-direction: column }
+main { width: 100%; max-width: 480px; margin: 0 auto; padding: 4px 20px 32px; display: grid; gap: 32px; align-content: start; flex: 1 }
+main.narrow { max-width: 400px; padding-top: 12vh; gap: 16px }
+main.narrow h1 { font-size: 22px; line-height: 1.3; font-weight: 600; margin-top: 24px }
+.top { width: 100%; max-width: 480px; margin: 0 auto; padding: calc(14px + env(safe-area-inset-top)) 20px 4px; display: flex; justify-content: space-between; align-items: center }
+.brand { display: flex; align-items: center; font-weight: 600 }
+.brand .dot { width: 12px; height: 12px } .brand .dot + .dot { margin-left: 2px } .brand span { margin-left: 8px }
+
+.label, dt, th, .chart text, .legend, summary { font-size: 12px; color: var(--muted) }
+.label.ink { color: var(--ink) }
+h1.label { font-weight: 600; font-size: 13px }
+.stepper { display: flex; align-items: center; justify-content: center; min-height: 44px }
+.stepper h1 { flex: 1; text-align: center }
+.chev { width: 44px; height: 44px; background: none; display: grid; place-items: center }
+.chev:first-child { margin-left: -14px } .chev:last-child { margin-right: -14px }
+.chev svg { width: 14px; fill: none; stroke: currentColor; stroke-width: 1.6 }
+
+.dot { display: inline-block; flex: none; width: 9px; height: 9px; border-radius: 50%; background: var(--off) }
+.p0 { --c: var(--p0) } .p1 { --c: var(--p1) }
+.dot.p0, .dot.p1 { background: var(--c) }
+.dot.both { background: var(--ink) }
+.dot.tiny { transform: scale(.45) }
+
+.card { display: grid; gap: 14px; align-content: start; min-width: 0 }
+.card > header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px }
+.card > header .dot { align-self: center }
+h2 { font-size: 15px; font-weight: 600 }
+.hint, small { color: var(--muted); font-size: 12px }
+.nudge { display: flex; gap: 10px; align-items: baseline; background: var(--tile); border-radius: 12px; padding: 12px 14px; margin: -16px 0 -4px }
+
+.read { font: 900 34px/1 Doto, "Geist Mono", monospace; white-space: nowrap }
+.read small { font: 400 13px "Geist Mono", monospace; margin-left: 6px }
+.read.sm { font-size: 19px } .read.lg { font-size: 30px } .read.xl { font-size: 68px }
+.big { font: 900 40px/1 Doto, "Geist Mono", monospace; width: 100%; padding: 14px 16px }
+.rows { list-style: none; padding: 0; display: grid }
+.rows li { display: flex; align-items: center; gap: 12px; min-height: 48px; border-bottom: 1px solid var(--line) }
+.rows li > div { flex: 1; min-width: 0 } .rows strong, .rows small { display: block } strong { font-weight: 600 }
+.x { background: none; width: 44px; height: 44px; margin-right: -14px; font-size: 20px; color: var(--muted) }
+
+.tiles { display: grid; gap: 6px } .four { grid-template-columns: repeat(4, 1fr) } .five { grid-template-columns: repeat(5, 1fr) }
+.tile { height: 48px; padding: 0 4px; text-align: center; width: 100% }
+.tile[aria-pressed=true], .primary { background: var(--ink); color: var(--paper) }
+.draft { display: grid; gap: 14px }
+.primary, .secondary { min-height: 48px; padding: 0 20px; font-weight: 600; width: 100% } .primary.small { width: auto }
+.link { background: none; text-decoration: underline; text-underline-offset: 3px; min-height: 44px; padding: 0 8px; justify-self: start; margin-left: -8px }
+.split { display: flex; justify-content: space-between; align-items: center; gap: 10px } .split .primary { align-self: stretch }
+form:not(.split) { display: grid; gap: 14px }
+.field { display: grid; gap: 6px } .field input, .copy { height: 48px; padding: 0 14px; width: 100%; font-size: 16px } .copy { font-size: 12px }
+.error { color: var(--bad); min-height: 1.5em }
+.track { display: flex; justify-content: space-between } .track.left { justify-content: flex-start; gap: 5px; flex-wrap: wrap; min-height: 9px }
+
+.hero-nums { display: flex; align-items: flex-end; gap: 28px } .hero-nums > div { display: grid; gap: 4px }
+.duo { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 24px; border-top: 1px solid var(--line); padding-top: 16px }
+.duo > div { display: grid; gap: 10px; align-content: start; min-width: 0 }
+.who { display: flex; gap: 8px; align-items: center }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 3px 8px } dd { text-align: right; margin: 0; font-weight: 600; font-size: 13px }
+.matrix { display: grid; grid-template-columns: minmax(0, 84px) repeat(7, 1fr); gap: 12px 0; place-items: center }
+.matrix .name { justify-self: start; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; overflow-wrap: normal }
+.matrix .dot { width: 16px; height: 16px }
+.year { display: grid; grid-template-columns: 32px repeat(31, 1fr); gap: 7px 0; align-items: center; justify-items: center }
+.year .label { justify-self: start; font-size: 11px; line-height: 1 } .year .dot { width: min(8px, 84%); height: auto; aspect-ratio: 1 }
+.year .now { outline: 1.5px solid var(--ink); outline-offset: 1px }
+.year .tiny.now, .year .dot.now { transform: none }
+
+.legend { display: flex; flex-wrap: wrap; gap: 4px 16px } .legend span { display: inline-flex; align-items: center; gap: 6px }
+.chart { display: grid; gap: 8px; min-width: 0 } .chart svg { width: 100%; display: block; overflow: visible }
+.chart text { font-size: 10px; fill: var(--muted) }
+.grid { stroke: var(--line) } .cross { stroke: var(--muted) }
+.fill { fill: var(--c) } .stroke { fill: none; stroke: var(--c); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }
+.mark { fill: var(--c); stroke: var(--paper); stroke-width: 2; paint-order: stroke }
+.area { fill: transparent } .hit { cursor: pointer; outline: none } .hit.sel .area { fill: var(--tile) } .hit:focus-visible .area { stroke: var(--ink) }
+rect.area { touch-action: pan-y }
+.readout { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 12px; min-height: 20px; color: var(--muted) }
+.readout span { display: inline-flex; align-items: center; gap: 6px } .readout b { color: var(--ink); font-weight: 600 } .readout em { font-style: normal }
+.key { width: 10px; height: 3px; border-radius: 2px; background: var(--c) }
+summary { cursor: pointer; min-height: 32px; display: list-item; padding-top: 6px }
+.scroll { overflow-x: auto } table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums }
+th, td { text-align: right; padding: 5px 0 5px 12px; border-bottom: 1px solid var(--line); font-weight: 400 } th:first-child { text-align: left; padding-left: 0 }
+
+nav { position: sticky; bottom: 0; background: var(--paper); border-top: 1px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom) }
+nav button { background: none; flex: 1; max-width: 160px; height: 56px; color: var(--muted); display: grid; place-items: center; align-content: center; gap: 5px; font-size: 12px; border-radius: 0 }
+nav button[aria-current] { color: var(--ink); font-weight: 600 } nav button[aria-current] .dot { background: var(--ink) }
+#toast { position: fixed; left: 50%; bottom: calc(72px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: max-content; max-width: calc(100vw - 32px); background: var(--ink); color: var(--paper); border-radius: 12px; padding: 12px 16px }
+
+@media (min-width: 860px) {
+  main.wide { max-width: 940px; grid-template-columns: 1fr 1fr; gap: 44px 56px } main.wide .stepper { grid-column: 1 / -1 }
+  .top:has(+ .wide) { max-width: 940px }
+}

@@ -1,0 +1,99 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function home() { return /databases/$(database)/documents/home/main; }
+    function isMember() {
+      return signedIn() && request.auth.uid in get(home()).data.members;
+    }
+    function isDate(s) {
+      return s is string && s.matches('^20[0-9]{2}-[0-9]{2}-[0-9]{2}$');
+    }
+    function asTime(s) {
+      return timestamp.date(int(s[0:4]), int(s[5:7]), int(s[8:10]));
+    }
+
+    // One shared space for exactly two people. The first account opens it, the
+    // second joins with the invite code. After that nobody else gets in, even
+    // if they manage to create an account.
+    match /home/main {
+      allow get: if signedIn() && (resource == null || request.auth.uid in resource.data.members);
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['members', 'invite', 'createdAt'])
+        && request.resource.data.members == [request.auth.uid]
+        && request.resource.data.invite is string
+        && request.resource.data.invite.size() >= 16
+        && request.resource.data.createdAt == request.time;
+      allow update: if signedIn()
+        && resource.data.members.size() == 1
+        && !(request.auth.uid in resource.data.members)
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members', 'proof'])
+        && request.resource.data.members == resource.data.members.concat([request.auth.uid])
+        && request.resource.data.proof == resource.data.invite;
+    }
+
+    match /people/{uid} {
+      allow read: if isMember();
+      allow create, update: if isMember() && uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['name', 'stepGoal', 'workoutGoal'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 20
+        && request.resource.data.stepGoal is int
+        && request.resource.data.stepGoal >= 1000 && request.resource.data.stepGoal <= 50000
+        && request.resource.data.workoutGoal is int
+        && request.resource.data.workoutGoal >= 1 && request.resource.data.workoutGoal <= 7;
+    }
+
+    // One document per person per day: id is "<uid>_<YYYY-MM-DD>".
+    match /days/{id} {
+      function okWorkout(w) {
+        return w is map && w.keys().hasOnly(['id', 'type', 'min', 'note'])
+          && w.id is string && w.id.size() <= 40
+          && w.type in ['gym', 'run', 'home', 'walk', 'bike', 'swim', 'yoga', 'other']
+          && w.min is int && w.min >= 1 && w.min <= 600
+          && w.note is string && w.note.size() <= 80;
+      }
+      function okDay(d) {
+        return d.keys().hasOnly(['uid', 'date', 'steps', 'workouts'])
+          && d.uid == request.auth.uid
+          && isDate(d.date) && id == d.uid + '_' + d.date
+          && asTime(d.date) <= request.time + duration.value(1, 'd')
+          && (!('steps' in d) || d.steps == null || (d.steps is int && d.steps >= 0 && d.steps <= 100000))
+          && (!('workouts' in d) || (d.workouts is list && d.workouts.size() <= 4
+            && (d.workouts.size() < 1 || okWorkout(d.workouts[0]))
+            && (d.workouts.size() < 2 || okWorkout(d.workouts[1]))
+            && (d.workouts.size() < 3 || okWorkout(d.workouts[2]))
+            && (d.workouts.size() < 4 || okWorkout(d.workouts[3]))));
+      }
+      allow read: if isMember();
+      allow create, update: if isMember() && okDay(request.resource.data);
+      allow delete: if isMember() && resource.data.uid == request.auth.uid;
+    }
+
+    // One weigh-in per person per week. The id is "<uid>_<monday>", so a second
+    // one in the same week has nowhere to go. A typo can be fixed for a day.
+    match /weights/{id} {
+      function fresh() { return request.time < resource.data.at + duration.value(1, 'd'); }
+      function okKg(d) { return d.kg is number && d.kg >= 30 && d.kg <= 300; }
+      allow read: if isMember();
+      allow create: if isMember()
+        && request.resource.data.keys().hasOnly(['uid', 'week', 'date', 'kg', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && isDate(request.resource.data.week) && isDate(request.resource.data.date)
+        && id == request.auth.uid + '_' + request.resource.data.week
+        && asTime(request.resource.data.week).dayOfWeek() == 1
+        && asTime(request.resource.data.date) >= asTime(request.resource.data.week)
+        && asTime(request.resource.data.date) < asTime(request.resource.data.week) + duration.value(7, 'd')
+        // The week must be the current one; 14 hours of slack covers time zones.
+        && request.time > asTime(request.resource.data.week) - duration.value(14, 'h')
+        && request.time < asTime(request.resource.data.week) + duration.value(182, 'h')
+        && okKg(request.resource.data)
+        && request.resource.data.at == request.time;
+      allow update: if isMember() && resource.data.uid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['kg'])
+        && okKg(request.resource.data) && fresh();
+      allow delete: if isMember() && resource.data.uid == request.auth.uid && fresh();
+    }
+  }
+}
